@@ -1,22 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import personService from './services/persons';
-
-const Person = ({ person, handleDelete }) => (
-  <li>
-    {person.name} {person.number}{' '}
-    <button onClick={() => handleDelete(person.id, person.name)}>delete</button>
-  </li>
-);
+import Filter from './components/Filter';
+import PersonForm from './components/PersonForm';
+import Persons from './components/Persons';
+import Notification from './components/Notification';
 
 const App = () => {
   const [persons, setPersons] = useState([]);
   const [newName, setNewName] = useState('');
   const [newNumber, setNewNumber] = useState('');
   const [filter, setFilter] = useState('');
+  const [notification, setNotification] = useState({ message: null, type: 'success' });
 
   useEffect(() => {
     personService.getAll().then((initialPersons) => setPersons(initialPersons));
   }, []);
+
+  const showNotification = (message, type = 'success') => {
+    setNotification({ message, type });
+    setTimeout(() => setNotification({ message: null, type: 'success' }), 5000);
+  };
 
   const addPerson = (event) => {
     event.preventDefault();
@@ -34,9 +37,13 @@ const App = () => {
             setPersons(persons.map((p) => (p.id !== existing.id ? p : returned)));
             setNewName('');
             setNewNumber('');
+            showNotification(`Updated ${returned.name}`);
           })
-          .catch((error) => {
-            alert(`Information of ${existing.name} has already been removed from server`);
+          .catch(() => {
+            showNotification(
+              `Information of ${existing.name} has already been removed from server`,
+              'error'
+            );
             setPersons(persons.filter((p) => p.id !== existing.id));
           });
       }
@@ -49,6 +56,7 @@ const App = () => {
       setPersons(persons.concat(returnedPerson));
       setNewName('');
       setNewNumber('');
+      showNotification(`Added ${returnedPerson.name}`);
     });
   };
 
@@ -56,6 +64,7 @@ const App = () => {
     if (!window.confirm(`Delete ${name}?`)) return;
     personService.remove(id).then(() => {
       setPersons(persons.filter((p) => p.id !== id));
+      showNotification(`Deleted ${name}`);
     });
   };
 
@@ -67,32 +76,18 @@ const App = () => {
   return (
     <div>
       <h2>Phonebook</h2>
-
-      <div>
-        filter shown with <input value={filter} onChange={(e) => setFilter(e.target.value)} />
-      </div>
-
+      <Notification message={notification.message} type={notification.type} />
+      <Filter filter={filter} handleFilterChange={(e) => setFilter(e.target.value)} />
       <h3>Add a new</h3>
-      <form onSubmit={addPerson}>
-        <div>
-          <label htmlFor="name">name: </label>
-          <input id="name" value={newName} onChange={(e) => setNewName(e.target.value)} />
-        </div>
-        <div>
-          <label htmlFor="number">number: </label>
-          <input id="number" value={newNumber} onChange={(e) => setNewNumber(e.target.value)} />
-        </div>
-        <div>
-          <button type="submit">add</button>
-        </div>
-      </form>
-
+      <PersonForm
+        addPerson={addPerson}
+        newName={newName}
+        handleNameChange={(e) => setNewName(e.target.value)}
+        newNumber={newNumber}
+        handleNumberChange={(e) => setNewNumber(e.target.value)}
+      />
       <h3>Numbers</h3>
-      <ul>
-        {personsToShow.map((person) => (
-          <Person key={person.id} person={person} handleDelete={handleDelete} />
-        ))}
-      </ul>
+      <Persons persons={personsToShow} handleDelete={handleDelete} />
     </div>
   );
 };
