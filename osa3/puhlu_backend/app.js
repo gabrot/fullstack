@@ -9,6 +9,7 @@ require('dotenv').config();
 
 const app = express();
 app.use(cors());
+app.use(express.static('dist'));
 app.use(express.json());
 
 morgan.token('body', (req) => JSON.stringify(req.body));
@@ -48,6 +49,20 @@ app.get('/info', async (req, res) => {
   const count = await Person.countDocuments({});
   const date = new Date();
   res.send(`<p>Phonebook has info for ${count} people</p><p>${date}</p>`);
+});
+
+app.put('/api/persons/:id', async (req, res) => {
+  const { name, number } = req.body;
+  const updatedPerson = await Person.findByIdAndUpdate(
+    req.params.id,
+    { name, number },
+    { new: true, runValidators: true, context: 'query' }
+  );
+  if (updatedPerson) {
+    res.json(updatedPerson);
+  } else {
+    res.status(404).end();
+  }
 });
 
 // unknown endpoint middleware
