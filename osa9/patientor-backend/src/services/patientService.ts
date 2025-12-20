@@ -1,5 +1,5 @@
 import patientsData from '../../data/patients';
-import { Patient, NonSensitivePatient, NewPatient } from '../types';
+import { Patient, NonSensitivePatient, NewPatient, Entry } from '../types';
 import { v4 as uuid } from 'uuid';
 
 const getPatients = (): NonSensitivePatient[] => patientsData.map(({ id, name, dateOfBirth, gender, occupation }) => ({ id, name, dateOfBirth, gender, occupation }));
