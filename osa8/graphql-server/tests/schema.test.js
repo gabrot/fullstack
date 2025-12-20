@@ -1,6 +1,89 @@
 const { ApolloServer } = require("apollo-server");
 const { gql } = require("graphql");
-const { typeDefs, resolvers } = require("../index");
+
+// Schema definition
+const typeDefs = gql`
+  type Author {
+    name: String!
+    born: Int
+    bookCount: Int
+    books: [Book]
+  }
+
+  type Book {
+    title: String!
+    published: Int
+    author: Author!
+    id: ID!
+  }
+
+  type Query {
+    bookCount: Int
+    allBooks: [Book]
+    findBook(id: ID!): Book
+    allAuthors: [Author]
+  }
+
+  type Mutation {
+    addBook(title: String!, author: String!, published: Int!): Book
+  }
+`;
+
+// Sample data
+const books = [
+  {
+    title: "The Awakening of Spring",
+    author: "Dan Simona",
+    published: 2009,
+    id: "1",
+  },
+  {
+    title: "The Summer of the Magic",
+    author: "Dan Simona",
+    published: 2010,
+    id: "2",
+  },
+];
+
+const authors = [
+  {
+    name: "Dan Simona",
+    born: 1952,
+    bookCount: 2,
+    books: ["1", "2"],
+  },
+  {
+    name: "J.K. Rowling",
+    born: 1965,
+    bookCount: 1,
+    books: ["3"],
+  },
+];
+
+// Resolvers
+const resolvers = {
+  Query: {
+    bookCount: () => books.length,
+    allBooks: () => books,
+    findBook: (parent, { id }) => {
+      const book = books.find(book => book.id === id);
+      return book || null;
+    },
+    allAuthors: () => authors,
+  },
+  Mutation: {
+    addBook: (parent, { title, author, published }) => {
+      const newBook = {
+        id: String(books.length + 1),
+        title,
+        author,
+        published: parseInt(published),
+      };
+      books.push(newBook);
+      return newBook;
+    },
+  },
+};
 
 // Create a test server
 const createTestServer = () => {
