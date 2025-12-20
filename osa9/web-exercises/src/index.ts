@@ -37,7 +37,7 @@ app.post('/exercises', (req, res) => {
     return res.status(400).json({ error: 'malformatted parameters' });
   }
 
-  const result = calculateExercises(daily, body.target as number);
+  const result = calculateExercises(daily, body.target);
   return res.json(result);
 });
 
