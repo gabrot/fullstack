@@ -1,0 +1,16 @@
+{
+  "name": "ts-exercises",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "calculateBmi": "ts-node bmiCalculator.ts",
+    "calculateExercises": "ts-node exerciseCalculator.ts",
+    "test": "vitest run --environment node"
+  },
+  "devDependencies": {
+    "ts-node": "^10.9.1",
+    "typescript": "^5.2.2",
+    "vitest": "^4.0.16"
+  }
+}
