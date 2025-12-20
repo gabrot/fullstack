@@ -1,23 +1,21 @@
-import { useState } from 'react'
+import { useState } from 'react';
 
-const Button = ({ handleClick, text }) => (
-  <button onClick={handleClick}>{text}</button>
-)
+const Button = ({ handleClick, text }) => <button onClick={handleClick}>{text}</button>;
 
 const StatisticLine = ({ text, value }) => (
   <tr>
     <td>{text}</td>
     <td>{value}</td>
   </tr>
-)
+);
 
 const Statistics = ({ good, neutral, bad }) => {
-  const total = good + neutral + bad
-  const average = total === 0 ? 0 : (good - bad) / total
-  const positive = total === 0 ? 0 : (good / total) * 100
+  const total = good + neutral + bad;
+  const average = total === 0 ? 0 : (good - bad) / total;
+  const positive = total === 0 ? 0 : (good / total) * 100;
 
   if (total === 0) {
-    return <p>Ei yhtään palautetta annettu</p>
+    return <p>Ei yhtään palautetta annettu</p>;
   }
 
   return (
@@ -31,13 +29,13 @@ const Statistics = ({ good, neutral, bad }) => {
         <StatisticLine text="positiivisia" value={positive.toFixed(1) + ' %'} />
       </tbody>
     </table>
-  )
-}
+  );
+};
 
 const App = () => {
-  const [good, setGood] = useState(0)
-  const [neutral, setNeutral] = useState(0)
-  const [bad, setBad] = useState(0)
+  const [good, setGood] = useState(0);
+  const [neutral, setNeutral] = useState(0);
+  const [bad, setBad] = useState(0);
 
   return (
     <div>
@@ -48,7 +46,7 @@ const App = () => {
       <h2>Statistiikka</h2>
       <Statistics good={good} neutral={neutral} bad={bad} />
     </div>
-  )
-}
+  );
+};
 
-export default App
+export default App;

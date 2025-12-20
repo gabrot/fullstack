@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState } from 'react';
 import {
   BrowserRouter as Router,
   Routes,
@@ -6,14 +6,14 @@ import {
   Link,
   useNavigate,
   useParams,
-} from 'react-router-dom'
+} from 'react-router-dom';
 
 const Menu = () => (
   <div>
     <Link to="/">home</Link> | <Link to="/anecdotes">anecdotes</Link> |{' '}
     <Link to="/create">create new</Link> | <Link to="/about">about</Link>
   </div>
-)
+);
 
 const AnecdoteList = ({ anecdotes }) => (
   <div>
@@ -26,7 +26,7 @@ const AnecdoteList = ({ anecdotes }) => (
       ))}
     </ul>
   </div>
-)
+);
 
 const About = () => (
   <div>
@@ -34,38 +34,42 @@ const About = () => (
     <p>According to Wikipedia:</p>
     <em>An anecdote is a brief, revealing account of an individual person or an incident.</em>
   </div>
-)
+);
 
-const Footer = () => (
-  <div style={{ marginTop: '2rem' }}>
-    Anecdote app for Full Stack Open.
-  </div>
-)
+const Footer = () => <div style={{ marginTop: '2rem' }}>Anecdote app for Full Stack Open.</div>;
 
 const Anecdote = ({ anecdotes }) => {
-  const id = useParams().id
-  const anecdote = anecdotes.find((a) => a.id === Number(id))
-  if (!anecdote) return <div>anecdote not found</div>
+  const id = useParams().id;
+  const anecdote = anecdotes.find((a) => a.id === Number(id));
+  if (!anecdote) return <div>anecdote not found</div>;
   return (
     <div>
       <h2>{anecdote.content}</h2>
       <p>has {anecdote.votes} votes</p>
       <p>for more info see {anecdote.info}</p>
     </div>
-  )
-}
+  );
+};
+
+import useField from './hooks/useField';
 
 const CreateNew = ({ addNew }) => {
-  const navigate = useNavigate()
-  const [content, setContent] = useState('')
-  const [author, setAuthor] = useState('')
-  const [info, setInfo] = useState('')
+  const navigate = useNavigate();
+  const content = useField('text');
+  const author = useField('text');
+  const info = useField('text');
 
   const handleSubmit = (e) => {
-    e.preventDefault()
-    addNew({ content, author, info, votes: 0 })
-    navigate('/anecdotes')
-  }
+    e.preventDefault();
+    addNew({ content: content.value, author: author.value, info: info.value, votes: 0 });
+    navigate('/anecdotes');
+  };
+
+  const handleReset = () => {
+    content.reset();
+    author.reset();
+    info.reset();
+  };
 
   return (
     <div>
@@ -73,38 +77,31 @@ const CreateNew = ({ addNew }) => {
       <form onSubmit={handleSubmit}>
         <div>
           <label htmlFor="content">content</label>
-          <input
-            id="content"
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            name="content"
-          />
+          <input id="content" name="content" {...content.inputProps} />
         </div>
         <div>
           <label htmlFor="author">author</label>
-          <input
-            id="author"
-            value={author}
-            onChange={(e) => setAuthor(e.target.value)}
-            name="author"
-          />
+          <input id="author" name="author" {...author.inputProps} />
         </div>
         <div>
           <label htmlFor="info">url for more info</label>
-          <input id="info" value={info} onChange={(e) => setInfo(e.target.value)} name="info" />
+          <input id="info" name="info" {...info.inputProps} />
         </div>
         <button type="submit">create</button>
+        <button type="button" onClick={handleReset}>
+          reset
+        </button>
       </form>
     </div>
-  )
-}
+  );
+};
 
 const Home = () => (
   <div>
     <h2>Software anecdotes</h2>
     <p>Welcome to the anecdotes app. Use the menu to navigate.</p>
   </div>
-)
+);
 
 const App = () => {
   const [anecdotes, setAnecdotes] = useState([
@@ -122,16 +119,16 @@ const App = () => {
       votes: 0,
       id: 2,
     },
-  ])
+  ]);
 
-  const [notification, setNotification] = useState('')
+  const [notification, setNotification] = useState('');
 
   const addNew = (anecdote) => {
-    anecdote.id = Math.max(...anecdotes.map((a) => a.id)) + 1
-    setAnecdotes(anecdotes.concat(anecdote))
-    setNotification(`a new anecdote ${anecdote.content} created`)
-    setTimeout(() => setNotification(''), 5000)
-  }
+    anecdote.id = Math.max(...anecdotes.map((a) => a.id)) + 1;
+    setAnecdotes(anecdotes.concat(anecdote));
+    setNotification(`a new anecdote ${anecdote.content} created`);
+    setTimeout(() => setNotification(''), 5000);
+  };
 
   return (
     <Router>
@@ -151,7 +148,7 @@ const App = () => {
         <Footer />
       </div>
     </Router>
-  )
-}
+  );
+};
 
-export default App
+export default App;

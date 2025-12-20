@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        package: ["osa1/kurssitiedot", "osa1/unicafe", "osa1/anekdootit", "osa2/puhelinluettelo", "osa2/maiden_tiedot"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Run lint if configured for ${{ matrix.package }}
+        run: |
+          if grep -q "\"lint\"" ${{ matrix.package }}/package.json 2>/dev/null; then
+            # only run the lint script if an ESLint config file exists
+            if [ -f "${{ matrix.package }}/.eslintrc.js" ] || [ -f "${{ matrix.package }}/eslint.config.js" ] || [ -f "${{ matrix.package }}/.eslintrc.json" ]; then
+              echo "Found lint script and ESLint config, running npm --prefix ${{ matrix.package }} run lint"
+              npm --prefix ${{ matrix.package }} run lint
+            else
+              echo "Found lint script but no ESLint config; skipping lint for ${{ matrix.package }}"
+            fi
+          else
+            echo "No lint script; checking for ESLint config"
+            if [ -f "${{ matrix.package }}/.eslintrc.js" ] || [ -f "${{ matrix.package }}/eslint.config.js" ] || [ -f "${{ matrix.package }}/.eslintrc.json" ]; then
+              echo "ESLint config found, running npx eslint"
+              npx eslint "${{ matrix.package }}/src/**/*.{js,jsx,ts,tsx}" --max-warnings=0 || true
+            else
+              echo "No ESLint configuration found in ${{ matrix.package }}, skipping lint"
+            fi
+          fi
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        package: ["osa1/kurssitiedot", "osa1/unicafe", "osa1/anekdootit", "osa2/puhelinluettelo", "osa2/maiden_tiedot"]
+    needs: lint
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies for ${{ matrix.package }}
+        run: npm install --prefix ${{ matrix.package }}
+
+      - name: Run tests (with coverage) for ${{ matrix.package }}
+        run: npm --prefix ${{ matrix.package }} run test -- --coverage
+        env:
+          CI: true
+
+      - name: Upload coverage artifact for ${{ matrix.package }}
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ matrix.package }}
+          path: ${{ matrix.package }}/coverage || true
+
+      - name: Upload test results for ${{ matrix.package }}
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.package }}
+          path: ${{ matrix.package }}/test-results || true
+
+      - name: Upload to Codecov (if token present)
+        if: secrets.CODECOV_TOKEN != ''
+        uses: codecov/codecov-action@v4
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
