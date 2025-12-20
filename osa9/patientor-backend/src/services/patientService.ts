@@ -12,4 +12,12 @@ const addPatient = (patient: NewPatient): Patient => {
   return newPatient;
 };
 
-export default { getPatients, getPatient, addPatient };
+const addEntry = (patientId: string, entry: Omit<Entry, 'id'>): Entry | undefined => {
+  const patient = patientsData.find(p => p.id === patientId);
+  if (!patient) return undefined;
+  const newEntry: Entry = { id: uuid(), ...entry } as Entry;
+  patient.entries.push(newEntry);
+  return newEntry;
+};
+
+export default { getPatients, getPatient, addPatient, addEntry };
