@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState } from 'react';
 
 const App = () => {
   const anecdotes = [
@@ -9,25 +9,25 @@ const App = () => {
     'Premature optimization is the root of all evil.',
     'Debugging is twice as hard as writing the code in the first place. Therefore, if you write the code as cleverly as possible, you are, by definition, not smart enough to debug it.',
     'Programming without an extremely heavy use of console.log is same as if a doctor would refuse to use x-rays or blood tests when dianosing patients.',
-    'The only way to go fast, is to go well.' 
-  ]
+    'The only way to go fast, is to go well.',
+  ];
 
-  const [selected, setSelected] = useState(0)
-  const [votes, setVotes] = useState(new Array(anecdotes.length).fill(0))
+  const [selected, setSelected] = useState(0);
+  const [votes, setVotes] = useState(new Array(anecdotes.length).fill(0));
 
   const handleNext = () => {
-    const randomIndex = Math.floor(Math.random() * anecdotes.length)
-    setSelected(randomIndex)
-  }
+    const randomIndex = Math.floor(Math.random() * anecdotes.length);
+    setSelected(randomIndex);
+  };
 
   const handleVote = () => {
-    const updatedVotes = [...votes]
-    updatedVotes[selected] += 1
-    setVotes(updatedVotes)
-  }
+    const updatedVotes = [...votes];
+    updatedVotes[selected] += 1;
+    setVotes(updatedVotes);
+  };
 
-  const maxVotes = Math.max(...votes)
-  const topAnecdoteIndex = votes.indexOf(maxVotes)
+  const maxVotes = Math.max(...votes);
+  const topAnecdoteIndex = votes.indexOf(maxVotes);
 
   return (
     <div>
@@ -41,7 +41,7 @@ const App = () => {
       <p>{anecdotes[topAnecdoteIndex]}</p>
       <p>Ääniä: {maxVotes}</p>
     </div>
-  )
-}
+  );
+};
 
-export default App
+export default App;

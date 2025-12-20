@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react'
-import usersService from '../services/users'
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react';
+import usersService from '../services/users';
+import { Link } from 'react-router-dom';
 
 const Users = () => {
-  const [users, setUsers] = useState([])
+  const [users, setUsers] = useState([]);
 
   useEffect(() => {
-    usersService.getAll().then((u) => setUsers(u))
-  }, [])
+    usersService.getAll().then((u) => setUsers(u));
+  }, []);
 
   return (
     <div>
@@ -31,7 +31,7 @@ const Users = () => {
         </tbody>
       </table>
     </div>
-  )
-}
+  );
+};
 
-export default Users
+export default Users;

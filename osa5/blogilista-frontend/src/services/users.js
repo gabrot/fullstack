@@ -1,6 +1,6 @@
-import axios from 'axios'
-const baseUrl = '/api/users'
+import axios from 'axios';
+const baseUrl = '/api/users';
 
-const getAll = () => axios.get(baseUrl).then(res => res.data)
+const getAll = () => axios.get(baseUrl).then((res) => res.data);
 
-export default { getAll }
+export default { getAll };

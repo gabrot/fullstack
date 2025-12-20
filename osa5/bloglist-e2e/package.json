@@ -1,0 +1,9 @@
+{
+  "name": "bloglist-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:report": "playwright show-report"
+  }
+}

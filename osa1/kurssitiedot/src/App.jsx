@@ -1,37 +1,41 @@
-const Header = ({ kurssi }) => <h1>{kurssi}</h1>
+const Header = ({ course }) => <h1>{course}</h1>;
 
-const Part = ({ nimi, tehtavia }) => (
-  <p>{nimi} {tehtavia}</p>
-)
+const Part = ({ name, exercises }) => (
+  <p>
+    {name} {exercises}
+  </p>
+);
 
-const Content = ({ osat }) => (
+const Content = ({ parts }) => (
   <div>
-    {osat.map((osa, index) => (
-      <Part key={index} nimi={osa.nimi} tehtavia={osa.tehtavia} />
+    {parts.map((part, index) => (
+      <Part key={index} name={part.name} exercises={part.exercises} />
     ))}
   </div>
-)
+);
 
-const Total = ({ osat }) => {
-  const total = osat.reduce((sum, osa) => sum + osa.tehtavia, 0)
-  return <p>Yhteensä {total} tehtävää</p>
-}
+const Total = ({ parts }) => {
+  const total = parts.reduce((sum, part) => sum + part.exercises, 0);
+  return <p>Yhteensä {total} tehtävää</p>;
+};
 
 const App = () => {
-  const kurssi = 'Half Stack -sovelluskehitys'
-  const osat = [
-    { nimi: 'Reactin perusteet', tehtavia: 10 },
-    { nimi: 'Tiedonvälitys propseilla', tehtavia: 7 },
-    { nimi: 'Komponenttien tila', tehtavia: 14 }
-  ]
+  const course = {
+    name: 'Half Stack -sovelluskehitys',
+    parts: [
+      { name: 'Reactin perusteet', exercises: 10 },
+      { name: 'Tiedonvälitys propseilla', exercises: 7 },
+      { name: 'Komponenttien tila', exercises: 14 },
+    ],
+  };
 
   return (
     <div>
-      <Header kurssi={kurssi} />
-      <Content osat={osat} />
-      <Total osat={osat} />
+      <Header course={course.name} />
+      <Content parts={course.parts} />
+      <Total parts={course.parts} />
     </div>
-  )
-}
+  );
+};
 
-export default App
+export default App;
