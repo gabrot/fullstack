@@ -1,5 +1,5 @@
 const { ApolloServer } = require("apollo-server");
-const { gql } = require("graphql");
+const { gql } = require("apollo-server");
 
 // Schema definition
 const typeDefs = gql`
