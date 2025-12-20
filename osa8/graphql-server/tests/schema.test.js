@@ -83,6 +83,11 @@ const resolvers = {
       return newBook;
     },
   },
+  Book: {
+    author: (book) => {
+      return authors.find(author => author.name === book.author) || null;
+    }
+  }
 };
 
 // Create a test server
@@ -139,7 +144,9 @@ describe("GraphQL Schema Tests", () => {
       query {
         findBook(id: "1") {
           title
-          author
+          author {
+            name
+          }
           published
         }
       }
@@ -190,7 +197,9 @@ describe("GraphQL Schema Tests", () => {
         addBook(title: "Test Book", author: "Test Author", published: 2023) {
           id
           title
-          author
+          author {
+            name
+          }
           published
         }
       }
@@ -200,7 +209,7 @@ describe("GraphQL Schema Tests", () => {
     expect(result.errors).toBeUndefined();
     expect(result.data.addBook).toHaveProperty("id");
     expect(result.data.addBook.title).toBe("Test Book");
-    expect(result.data.addBook.author).toBe("Test Author");
+    expect(result.data.addBook.author.name).toBe("Test Author");
     expect(result.data.addBook.published).toBe(2023);
   });
 });
