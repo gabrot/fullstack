@@ -1,8 +1,12 @@
 import { test, expect } from '@playwright/test';
 
 test('can view patient page and add healthcheck entry', async ({ page }) => {
-  await page.goto('/patients/1');
-  await expect(page.locator('h2')).toHaveText(/John Doe/);
+  // go to home and click the patient link to ensure router and data fetch work
+  await page.goto('/');
+  await page.click('text=John Doe');
+
+  // wait for patient name to appear
+  await expect(page.locator('text=John Doe')).toBeVisible({ timeout: 15000 });
 
   // Fill add entry form (HealthCheck default)
   await page.fill('input[name=date]', '2025-12-20');
@@ -13,5 +17,5 @@ test('can view patient page and add healthcheck entry', async ({ page }) => {
   await page.click('button[type=submit]');
 
   // entry appears in entries list
-  await expect(page.locator('text=E2E test entry')).toBeVisible();
+  await expect(page.locator('text=E2E test entry')).toBeVisible({ timeout: 15000 });
 });

@@ -14,9 +14,13 @@ function spawnProcess(command, args, opts) {
   return p;
 }
 
-// Start backend (using dev script)
-console.log('Starting backend: npm run dev --prefix ../patientor-backend');
-const backend = spawnProcess('npm', ['run', 'dev', '--prefix', '../patientor-backend']);
+const { execSync } = require('child_process');
+
+// Build backend first and then start it (use built file to avoid ESM ts-node issues)
+console.log('Building backend: npm run build --prefix ../patientor-backend');
+execSync('npm run build --prefix ../patientor-backend', { stdio: 'inherit' });
+console.log('Starting backend: npm run start --prefix ../patientor-backend');
+const backend = spawnProcess('npm', ['run', 'start', '--prefix', '../patientor-backend']);
 
 // Start frontend (vite)
 console.log('Starting frontend: npm run dev');
