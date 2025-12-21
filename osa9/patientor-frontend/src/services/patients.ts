@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { Patient, NonSensitivePatient, NewEntry } from '../types';
 
-const baseUrl = 'http://localhost:3004/api';
+const baseUrl = 'http://127.0.0.1:3004/api';
 
 export const getPatients = async (): Promise<NonSensitivePatient[]> => {
   const res = await axios.get(`${baseUrl}/patients`);
