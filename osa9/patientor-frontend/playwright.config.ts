@@ -10,7 +10,7 @@ export default defineConfig({
   webServer: {
     command: 'bash -lc "npm --prefix ../patientor-backend run build && npm --prefix ../patientor-backend run start & npm run build && npm run preview -- --port 5173"',
     url: 'http://localhost:5173',
-    reuseExistingServer: !!process.env.CI,
+    reuseExistingServer: true,
     timeout: 180_000,
   },
 });
