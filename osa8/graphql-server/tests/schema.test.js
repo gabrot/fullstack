@@ -80,6 +80,21 @@ const resolvers = {
         published: parseInt(published),
       };
       books.push(newBook);
+      
+      // Add author to authors array if not already present
+      const existingAuthor = authors.find(a => a.name === author);
+      if (!existingAuthor) {
+        authors.push({
+          name: author,
+          born: null,
+          bookCount: 1,
+          books: [newBook.id]
+        });
+      } else {
+        existingAuthor.bookCount += 1;
+        existingAuthor.books.push(newBook.id);
+      }
+      
       return newBook;
     },
   },
