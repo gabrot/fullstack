@@ -1,0 +1,20 @@
+const jwt = require('jsonwebtoken')
+const bcrypt = require('bcrypt')
+const router = require('express').Router()
+const User = require('../models/user')
+const { JWT_SECRET = 'secret' } = process.env
+
+// POST /api/login
+router.post('/', async (req, res) => {
+  const { username, password } = req.body
+  const user = await User.findOne({ where: { username } })
+  if (!user) return res.status(401).json({ error: 'invalid username or password' })
+
+  const passwordCorrect = await bcrypt.compare(password, user.passwordHash)
+  if (!passwordCorrect) return res.status(401).json({ error: 'invalid username or password' })
+
+  const token = jwt.sign({ id: user.id, username: user.username }, JWT_SECRET, { expiresIn: '1h' })
+  res.json({ token, username: user.username, name: user.name })
+})
+
+module.exports = router
