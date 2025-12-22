@@ -2,7 +2,7 @@
 const { DataTypes } = require('sequelize')
 
 module.exports = {
-  up: async (queryInterface) => {
+  up: async ({ context: queryInterface }) => {
     await queryInterface.createTable('notes', {
       id: {
         type: DataTypes.INTEGER,
