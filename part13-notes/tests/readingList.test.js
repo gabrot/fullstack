@@ -13,7 +13,11 @@ afterAll(async () => {
 describe('Reading list', () => {
   test('add blog to reading list and update read flag', async () => {
     const user = await request(app).post('/api/users').send({ username: 'reader', name: 'Reader', password: 'sekret' })
-    const blog = await request(app).post('/api/blogs').send({ title: 'Post', author: 'Auth', url: 'http://x' })
+    // login to obtain token for creating a protected blog
+    const login = await request(app).post('/api/login').send({ username: 'reader', password: 'sekret' })
+    const token = login.body.token
+
+    const blog = await request(app).post('/api/blogs').set('Authorization', `Bearer ${token}`).send({ title: 'Post', author: 'Auth', url: 'http://x' })
 
     const add = await request(app).post('/api/reading-list').send({ userId: user.body.id, blogId: blog.body.id }).expect(201)
     expect(add.body.read).toBe(false)
