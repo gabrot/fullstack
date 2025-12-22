@@ -5,8 +5,8 @@
   "scripts": {
     "dev": "nodemon index.js",
     "start": "node index.js",
-    "migrate": "node migrations/runMigrations.js",
-    "migrate:down": "node migrations/runMigrations.js down",
+    "migrate": "node scripts/runMigrations.js",
+    "migrate:down": "node scripts/runMigrations.js down",
     "test": "NODE_ENV=test jest --runInBand",
     "test:pg": "jest --runInBand",
     "test:docker": "sh ./scripts/run-tests-in-docker.sh"
