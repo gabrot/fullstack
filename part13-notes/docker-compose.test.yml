@@ -1,0 +1,25 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_PASSWORD: mysecretpassword
+      POSTGRES_DB: test_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./pgdata_test:/var/lib/postgresql/data
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    environment:
+      DATABASE_URL: postgres://postgres:mysecretpassword@db:5432/test_db
+      TEST_DB: postgres
+      JWT_SECRET: testsecret
+    depends_on:
+      - db
+    command: sh -c "npm run migrate && npm run test:pg"
+    stdin_open: false
+    tty: false

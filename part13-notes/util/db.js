@@ -1,8 +1,9 @@
 const { Sequelize } = require('sequelize')
 const { DATABASE_URL } = require('./config')
 
-// Use in-memory sqlite when running tests to avoid requiring Postgres
-const sequelize = process.env.NODE_ENV === 'test'
+// Use in-memory sqlite when running tests by default, but allow overriding to use Postgres in CI via TEST_DB=postgres
+const useSqlite = process.env.NODE_ENV === 'test' && process.env.TEST_DB !== 'postgres'
+const sequelize = useSqlite
   ? new Sequelize({ dialect: 'sqlite', storage: ':memory:', logging: false })
   : new Sequelize(DATABASE_URL, { logging: false })
 

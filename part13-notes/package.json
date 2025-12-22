@@ -7,7 +7,9 @@
     "start": "node index.js",
     "migrate": "node migrations/runMigrations.js",
     "migrate:down": "node migrations/runMigrations.js down",
-    "test": "NODE_ENV=test jest --runInBand"
+    "test": "NODE_ENV=test jest --runInBand",
+    "test:pg": "jest --runInBand",
+    "test:docker": "sh ./scripts/run-tests-in-docker.sh"
   },
   "dependencies": {
     "bcrypt": "^5.1.0",
