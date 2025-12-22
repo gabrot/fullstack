@@ -1,6 +1,7 @@
 import React from 'react';
-import { FlatList, View, StyleSheet } from 'react-native';
+import { FlatList, View, StyleSheet, Text, Pressable, TextInput } from 'react-native';
 import RepositoryItem from './RepositoryItem';
+import RepositoriesContainer from './RepositoriesContainer';
 
 const styles = StyleSheet.create({
   separator: { height: 10 },
@@ -45,13 +46,45 @@ const repositories = [
 const ItemSeparator = () => <View style={styles.separator} />;
 
 const RepositoryList = () => {
+  const [order, setOrder] = React.useState('Latest');
+  const [search, setSearch] = React.useState('');
+  const [debounced, setDebounced] = React.useState('');
+
+  React.useEffect(() => {
+    const t = setTimeout(() => setDebounced(search), 500);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  const variables = React.useMemo(() => {
+    const base = order === 'Highest' ? { orderBy: 'RATING_AVERAGE', orderDirection: 'DESC' }
+      : order === 'Lowest' ? { orderBy: 'RATING_AVERAGE', orderDirection: 'ASC' }
+      : { orderBy: 'CREATED_AT', orderDirection: 'DESC' };
+
+    return { first: 8, ...base, searchKeyword: debounced };
+  }, [order, debounced]);
+
   return (
-    <FlatList
-      data={repositories}
-      ItemSeparatorComponent={ItemSeparator}
-      keyExtractor={(item) => item.id}
-      renderItem={({ item }) => <RepositoryItem repo={item} />}
-    />
+    <View>
+      <View style={{ flexDirection: 'row', padding: 8 }}>
+        <Pressable testID="order-latest" onPress={() => setOrder('Latest')} style={{ marginRight: 8 }}>
+          <Text>Latest</Text>
+        </Pressable>
+        <Pressable testID="order-highest" onPress={() => setOrder('Highest')} style={{ marginRight: 8 }}>
+          <Text>Highest rated</Text>
+        </Pressable>
+        <Pressable testID="order-lowest" onPress={() => setOrder('Lowest')}>
+          <Text>Lowest rated</Text>
+        </Pressable>
+      </View>
+
+      <View style={{ padding: 8 }}>
+        <TextInput testID="search-input" value={search} onChangeText={setSearch} placeholder="Search repositories" />
+        <Text testID="search-label">Search: {debounced}</Text>
+      </View>
+
+      <Text testID="order-label">Order: {order}</Text>
+      <RepositoriesContainer variables={variables} />
+    </View>
   );
 };
 

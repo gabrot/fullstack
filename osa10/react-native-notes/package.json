@@ -4,10 +4,14 @@
   "private": true,
   "scripts": {
     "test": "jest",
-    "lint": "eslint ./src/**/*.{js,jsx} App.js --no-error-on-unmatched-pattern --no-warn-ignored"
+    "lint": "eslint ./src/**/*.{js,jsx} App.js --no-error-on-unmatched-pattern --no-warn-ignored",
+    "start": "expo start"
   },
   "dependencies": {
+    "@apollo/client": "^4.0.11",
+    "@react-native-async-storage/async-storage": "^2.2.0",
     "formik": "^2.4.9",
+    "graphql": "^16.12.0",
     "react": "18.2.0",
     "react-native": "0.71.0",
     "yup": "^1.7.1"
@@ -34,6 +38,8 @@
     },
     "moduleNameMapper": {
       "^react-native$": "<rootDir>/__mocks__/react-native.js"
-    }
+    },
+    "setupFilesAfterEnv": ["<rootDir>/jest.setup.js"],
+    "fakeTimers": { "enableGlobally": true }
   }
 }
