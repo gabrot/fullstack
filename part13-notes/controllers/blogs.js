@@ -7,10 +7,12 @@ router.get('/', async (req, res) => {
   res.json(blogs)
 })
 
-// POST /api/blogs
-router.post('/', async (req, res) => {
+// POST /api/blogs (protected)
+const auth = require('../middleware/auth')
+router.post('/', auth, async (req, res) => {
   try {
-    const blog = await Blog.create(req.body)
+    const data = { ...req.body, userId: req.user.id }
+    const blog = await Blog.create(data)
     res.status(201).json(blog)
   } catch (err) {
     res.status(400).json({ error: err.message })
