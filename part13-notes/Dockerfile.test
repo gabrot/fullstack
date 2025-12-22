@@ -1,7 +1,9 @@
 FROM node:18-alpine
 WORKDIR /app
+# install netcat so we can wait for DB to be ready
+RUN apk add --no-cache netcat-openbsd
 COPY package*.json ./
 # install dev dependencies for running tests
 RUN npm ci
 COPY . .
-CMD ["sh", "-c", "npm run migrate && npm run test:pg"]
+CMD ["sh", "-c", "while ! nc -z db 5432; do echo waiting for db; sleep 1; done; npm run migrate && npm run test:pg"]
