@@ -31,4 +31,11 @@ ReadingList.init({
   modelName: 'readingList'
 })
 
+// associations: link back to blog and user for easy includes
+const { Blog } = require('./blog')
+const User = require('./user')
+
+ReadingList.belongsTo(Blog, { foreignKey: 'blogId', as: 'blog' })
+ReadingList.belongsTo(User, { foreignKey: 'userId', as: 'user' })
+
 module.exports = ReadingList
