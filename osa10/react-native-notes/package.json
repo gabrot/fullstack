@@ -7,8 +7,10 @@
     "lint": "eslint ./src/**/*.{js,jsx} App.js --no-error-on-unmatched-pattern --no-warn-ignored"
   },
   "dependencies": {
+    "formik": "^2.4.9",
     "react": "18.2.0",
-    "react-native": "0.71.0"
+    "react-native": "0.71.0",
+    "yup": "^1.7.1"
   },
   "devDependencies": {
     "@babel/core": "^7.23.2",

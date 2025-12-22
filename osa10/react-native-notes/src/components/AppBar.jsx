@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Pressable, Text, StyleSheet } from 'react-native';
+import { View, Pressable, Text, StyleSheet, ScrollView } from 'react-native';
 
 const styles = StyleSheet.create({
   container: {
@@ -18,12 +18,17 @@ const styles = StyleSheet.create({
   },
 });
 
-const AppBar = () => {
+const AppBar = ({ onSelect }) => {
   return (
     <View style={styles.container} testID="appbar">
-      <Pressable style={styles.tab} testID="tab-repositories">
-        <Text style={styles.tabText}>Repositories</Text>
-      </Pressable>
+      <ScrollView horizontal>
+        <Pressable style={styles.tab} testID="tab-repositories" onPress={() => onSelect && onSelect('repositories')}>
+          <Text style={styles.tabText}>Repositories</Text>
+        </Pressable>
+        <Pressable style={styles.tab} testID="tab-signin" onPress={() => onSelect && onSelect('signin')}>
+          <Text style={styles.tabText}>Sign in</Text>
+        </Pressable>
+      </ScrollView>
     </View>
   );
 };

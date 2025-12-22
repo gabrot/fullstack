@@ -11,10 +11,16 @@ const styles = StyleSheet.create({
 });
 
 const Main = () => {
+  const [view, setView] = React.useState('repositories');
+
   return (
     <View style={styles.container}>
-      <AppBar />
-      <RepositoryList />
+      <AppBar onSelect={setView} />
+      {view === 'repositories' && <RepositoryList />}
+      {view === 'signin' && (
+        // lazy-load SignIn to avoid circular deps in tests
+        React.createElement(require('./SignIn').default)
+      )}
     </View>
   );
 };
