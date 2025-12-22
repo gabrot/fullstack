@@ -4,7 +4,8 @@ services:
     image: postgres:15
     environment:
       POSTGRES_PASSWORD: mysecretpassword
-      POSTGRES_DB: test_db
+      # use default 'postgres' DB to match local expectation
+      POSTGRES_DB: postgres
     ports:
       - "5433:5432"
     volumes:
@@ -15,7 +16,7 @@ services:
       context: .
       dockerfile: Dockerfile.test
     environment:
-      DATABASE_URL: postgres://postgres:mysecretpassword@db:5432/test_db
+      DATABASE_URL: postgres://postgres:mysecretpassword@db:5432/postgres
       TEST_DB: postgres
       JWT_SECRET: testsecret
     depends_on:
