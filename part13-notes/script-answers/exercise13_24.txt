@@ -1,0 +1,17 @@
+Exercise 13.24 - Sessions & Revocation
+
+Commands run / behavior:
+
+# Login to obtain token
+curl -s -X POST http://localhost:3001/api/login -H 'Content-Type: application/json' -d '{"username":"suser","password":"sekret"}' | jq '.'
+
+# Revoke session by token (admin/manual revocation)
+curl -s -X POST http://localhost:3001/api/sessions/revoke -H 'Content-Type: application/json' -d '{"token":"<token>"}' | jq '.'
+
+# Logout (revoke current token)
+curl -s -X DELETE http://localhost:3001/api/sessions -H "Authorization: Bearer <token>"
+
+Expected behavior:
+- Tokens issued at login are stored in `sessions` table with expiry and `revoked` flag
+- Revoked tokens are refused by auth middleware (401)
+- Tests: `tests/sessions.test.js` verifies revocation and logout behavior

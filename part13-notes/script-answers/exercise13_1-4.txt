@@ -1,0 +1,23 @@
+Exercise 13.1–13.4 - Notes
+
+Commands run:
+
+# Run migrations (uses DATABASE_URL or docker-compose)
+npm run migrate
+
+# Start the server (dev)
+npm run dev
+
+# Quick smoke tests (when server running locally on :3001)
+curl -s http://localhost:3001/api/notes | jq '.'
+
+# Create a note
+curl -s -X POST http://localhost:3001/api/notes -H 'Content-Type: application/json' -d '{"content":"hello","important":true}' | jq '.'
+
+Expected outcomes:
+- `npm run migrate` applies the notes table migration
+- GET /api/notes returns [] initially
+- POST /api/notes creates a note and returns the created resource
+
+Notes:
+- Tests for notes live in `tests/notes.test.js` and run with `npm test` (uses sqlite in-memory for quick runs).

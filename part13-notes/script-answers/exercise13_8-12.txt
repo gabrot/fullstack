@@ -1,0 +1,22 @@
+Exercise 13.8–13.12 - Users & Auth
+
+Commands run:
+
+# Create user
+curl -s -X POST http://localhost:3001/api/users -H 'Content-Type: application/json' -d '{"username":"mluukkai","name":"Matti","password":"salainen"}' | jq '.'
+
+# Login (returns JWT)
+curl -s -X POST http://localhost:3001/api/login -H 'Content-Type: application/json' -d '{"username":"mluukkai","password":"salainen"}' | jq '.'
+
+# Use the token to call protected endpoint (create blog)
+TOKEN=<token-from-login>
+curl -s -X POST http://localhost:3001/api/blogs -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"title":"Title","url":"http://x"}' | jq '.'
+
+Expected outcomes:
+- POST /api/users returns 201 and user details (no password)
+- POST /api/login returns { token, username, name }
+- Protected endpoints require `Authorization: Bearer <token>` header
+
+Notes:
+- Password minimum length validated (≥3 chars), bcryptjs is used for hashing.
+- Tests for user/login live in `tests/users.test.js` and `tests/login.test.js`.

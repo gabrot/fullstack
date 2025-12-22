@@ -1,0 +1,21 @@
+Exercise 13.15–13.18 - Blogs & Reading List
+
+Commands run:
+
+# Create blog (requires auth token)
+TOKEN=<token>
+curl -s -X POST http://localhost:3001/api/blogs -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"title":"My Post","author":"A","url":"http://x"}' | jq '.'
+
+# Add to reading list (userId and blogId from previous responses)
+curl -s -X POST http://localhost:3001/api/reading-list -H 'Content-Type: application/json' -d '{"userId":1,"blogId":1}' | jq '.'
+
+# List reading list for user
+curl -s http://localhost:3001/api/reading-list/users/1/reading-list | jq '.'
+
+# Update read flag
+curl -s -X PUT http://localhost:3001/api/reading-list -H 'Content-Type: application/json' -d '{"userId":1,"blogId":1,"read":true}' | jq '.'
+
+Expected outcomes:
+- Blogs can be created only by authenticated users; blog data is persisted
+- Reading list entries are unique per (user_id, blog_id) and include read flag
+- Tests: `tests/readingList.test.js` covers add/list/update behavior
