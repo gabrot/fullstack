@@ -1,34 +1,17 @@
 ```mermaid
 sequenceDiagram
-    participant browser
-    participant server
+    participant browser as Selain
+    participant server as Palvelin
 
-    browser->>server: GET /spa
-    activate server
+    browser->>server: GET /exampleapp/spa
     server-->>browser: 200 OK (HTML)
-    deactivate server
-
-    browser->>server: GET /main.css
-    activate server
+    browser->>server: GET /exampleapp/main.css
     server-->>browser: 200 OK (CSS)
-    deactivate server
-
-    browser->>server: GET /spa.js
-    activate server
+    browser->>server: GET /exampleapp/spa.js
     server-->>browser: 200 OK (JavaScript)
-    deactivate server
 
-    browser->>server: GET /data.json
-    activate server
-    server-->>browser: 200 OK (muistiinpanot JSON)
-    deactivate server
-
-    Note right of browser: Käyttäjä kirjoittaa ja painaa "Save"
-
-    browser->>server: POST /new_note_spa
-    activate server
-    server-->>browser: 201 Created / 200 OK
-    deactivate server
-
-    Note right of browser: Selain päivittää DOMin ilman sivun uudelleenlataust
+    Note over browser: Selain suorittaa spa.js-tiedoston
+    browser->>server: GET /exampleapp/data.json
+    server-->>browser: 200 OK (muistiinpanot JSON-muodossa)
+    Note over browser: Selain tallentaa muistiinpanot taulukkoon ja piirtää listan
 ```
