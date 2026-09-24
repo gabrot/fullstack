@@ -1,29 +1,29 @@
-import React from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { test, expect } from 'vitest';
 import App from './App';
 
-test('shows message when no feedback', () => {
+test('shows only the message before the first vote', () => {
   render(<App />);
-  expect(screen.getByText(/Ei yhtään palautetta annettu/i)).toBeTruthy();
+  expect(screen.getByText('Ei yhtään palautetta annettu')).toBeInTheDocument();
+  expect(screen.queryByRole('table')).toBeNull();
 });
 
-test('clicking buttons updates statistics', async () => {
+test('updates all six statistics after feedback', async () => {
   render(<App />);
   const user = userEvent.setup();
-  const good = screen.getAllByRole('button', { name: /hyvä/i })[0];
-  const neutral = screen.getAllByRole('button', { name: /neutraali/i })[0];
-  const bad = screen.getAllByRole('button', { name: /huono/i })[0];
+  for (const name of ['hyvä', 'hyvä', 'neutraali', 'huono']) {
+    await user.click(screen.getByRole('button', { name }));
+  }
 
-  await user.click(good);
-  await user.click(good);
-  await user.click(neutral);
-  await user.click(bad);
-
-  // Now statistics should be visible in the statistics table
-  const table = screen.getByRole('table');
-  const goodStat = within(table).getByText(/hyvä/i);
-  expect(goodStat.nextSibling.textContent).toContain('2');
-  expect(within(table).getByText(/yhteensä/i)).toBeTruthy();
+  for (const name of [
+    'hyvä 2',
+    'neutraali 1',
+    'huono 1',
+    'yhteensä 4',
+    'keskiarvo 0.3',
+    'positiivisia 50.0 %',
+  ]) {
+    expect(screen.getByRole('row', { name })).toBeInTheDocument();
+  }
 });

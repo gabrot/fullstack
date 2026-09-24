@@ -1,32 +1,28 @@
-import React from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { test, expect } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import App from './App';
 
-test('random anecdote changes and voting works', async () => {
-  render(<App />);
+afterEach(() => vi.restoreAllMocks());
+
+test('votes stay with the selected anecdote and the leader stays visible', async () => {
   const user = userEvent.setup();
-
-  const next = screen.getByRole('button', { name: /Seuraava anekdootti/i });
-  const vote = screen.getByRole('button', { name: /Äänestä/i });
-
-  const dayHeading = screen.getByRole('heading', { name: /Päivän anekdootti/i });
-  const initialTextEl = dayHeading.nextElementSibling;
-  const initialText = initialTextEl.textContent;
+  render(<App />);
+  const next = screen.getByRole('button', { name: 'Seuraava anekdootti' });
+  const random = vi.spyOn(Math, 'random').mockReturnValue(0.99);
 
   await user.click(next);
-  // after clicking next the displayed anecdote should change
-  const newTextEl = dayHeading.nextElementSibling;
-  const newText = newTextEl.textContent;
-  expect(newText).not.toBe(initialText);
+  const last = 'The only way to go fast, is to go well.';
+  expect(screen.getByText(last)).toBeInTheDocument();
 
-  // vote and ensure vote count increases
-  const votesEl = dayHeading.nextElementSibling.nextElementSibling;
-  const countBeforeMatch = votesEl.textContent.match(/\d+/);
-  const countBefore = countBeforeMatch ? parseInt(countBeforeMatch[0]) : 0;
-  await user.click(vote);
-  const countAfterMatch = votesEl.textContent.match(/\d+/);
-  const countAfter = countAfterMatch ? parseInt(countAfterMatch[0]) : 0;
-  expect(countAfter).toBeGreaterThanOrEqual(countBefore + 1);
+  await user.click(screen.getByRole('button', { name: 'Äänestä' }));
+  expect(screen.getAllByText(last)).toHaveLength(2);
+  expect(screen.getAllByText('Ääniä: 1')).toHaveLength(2);
+
+  random.mockReturnValue(0);
+  await user.click(next);
+  expect(screen.getByText('If it hurts, do it more often.')).toBeInTheDocument();
+  expect(screen.getByText('Ääniä: 0')).toBeInTheDocument();
+  expect(screen.getByText(last)).toBeInTheDocument();
+  expect(screen.getByText('Ääniä: 1')).toBeInTheDocument();
 });
