@@ -1,14 +1,7 @@
-# Maiden tiedot (Countries) — osa2
+# Maiden tiedot
 
-Run:
+Asenna paketit komennolla `npm ci` ja käynnistä sovellus komennolla `npm run dev`.
+Suorita testit komennolla `npm test`.
 
-npm install
-npm run dev
-
-This app fetches countries from https://restcountries.com and allows filtering and showing details.
-
-Tests:
-
-npm run test
-
-Implements the Full Stack Open osa2 country exercises (fetching external data, filtering, show details).
+Maatiedot tulevat [kurssin rajapinnasta](https://studies.cs.helsinki.fi/restcountries/).
+[Open-Meteo](https://open-meteo.com/) antaa lämpötilan ja tuulen nopeuden pääkaupungin koordinaattien perusteella. Haku ei tarvitse API-avainta.

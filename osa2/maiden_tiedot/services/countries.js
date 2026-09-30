@@ -1,9 +1,20 @@
 import axios from 'axios';
-const baseUrl = 'https://restcountries.com/v3.1/all';
 
-const getAll = () => {
-  const request = axios.get(baseUrl);
-  return request.then((response) => response.data);
+const getAll = async () => {
+  const response = await axios.get('https://studies.cs.helsinki.fi/restcountries/api/all');
+  return response.data;
 };
 
-export default { getAll };
+const getWeather = async ([latitude, longitude]) => {
+  const response = await axios.get('https://api.open-meteo.com/v1/forecast', {
+    params: {
+      latitude,
+      longitude,
+      current: 'temperature_2m,wind_speed_10m',
+      wind_speed_unit: 'ms',
+    },
+  });
+  return response.data.current;
+};
+
+export default { getAll, getWeather };

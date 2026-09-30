@@ -1,0 +1,11 @@
+[role='status'],
+[role='alert'] {
+  color: darkgreen;
+  background: #f5f5f5;
+  border: 2px solid;
+  padding: 0.6em;
+}
+
+[role='alert'] {
+  color: darkred;
+}

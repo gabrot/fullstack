@@ -1,13 +1,5 @@
-# Puhelinluettelo (osa2)
+# Puhelinluettelo
 
-Run the frontend with:
+Asenna paketit komennolla `npm ci`. Käynnistä JSON Server komennolla `npm run server` ja toisessa terminaalissa käyttöliittymä komennolla `npm run dev`.
 
-npm install
-npm run server # starts json-server on port 3001
-npm run dev # starts vite dev server
-
-Tests:
-
-npm run test
-
-Implemented exercises: 2.11 to 2.15 (fetching initial persons, posting new person, modularized service, delete person, update existing number).
+Suorita testit komennolla `npm test`. Sovellus tukee nimen hakua, henkilön lisäämistä ja poistamista sekä numeron vaihtamista. Onnistumiset ja virheet näkyvät viisi sekuntia.

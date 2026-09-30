@@ -1,41 +1,33 @@
-const Header = ({ course }) => <h1>{course}</h1>;
+import Course from './Course';
 
-const Part = ({ name, exercises }) => (
-  <p>
-    {name} {exercises}
-  </p>
-);
-
-const Content = ({ parts }) => (
-  <div>
-    {parts.map((part, index) => (
-      <Part key={index} name={part.name} exercises={part.exercises} />
-    ))}
-  </div>
-);
-
-const Total = ({ parts }) => {
-  const total = parts.reduce((sum, part) => sum + part.exercises, 0);
-  return <p>Yhteensä {total} tehtävää</p>;
-};
-
-const App = () => {
-  const course = {
+const courses = [
+  {
+    id: 1,
     name: 'Half Stack -sovelluskehitys',
     parts: [
-      { name: 'Reactin perusteet', exercises: 10 },
-      { name: 'Tiedonvälitys propseilla', exercises: 7 },
-      { name: 'Komponenttien tila', exercises: 14 },
+      { id: 1, name: 'Reactin perusteet', exercises: 10 },
+      { id: 2, name: 'Tiedonvälitys propseilla', exercises: 7 },
+      { id: 3, name: 'Komponenttien tila', exercises: 14 },
+      { id: 4, name: 'Redux', exercises: 11 },
     ],
-  };
+  },
+  {
+    id: 2,
+    name: 'Node.js',
+    parts: [
+      { id: 1, name: 'Routing', exercises: 3 },
+      { id: 2, name: 'Middlewares', exercises: 7 },
+    ],
+  },
+];
 
-  return (
-    <div>
-      <Header course={course.name} />
-      <Content parts={course.parts} />
-      <Total parts={course.parts} />
-    </div>
-  );
-};
+const App = () => (
+  <main>
+    <h1>Kurssitiedot</h1>
+    {courses.map((course) => (
+      <Course key={course.id} course={course} />
+    ))}
+  </main>
+);
 
 export default App;
