@@ -1,4 +1,5 @@
 require('express-async-errors');
+const path = require('node:path');
 const express = require('express');
 const morgan = require('morgan');
 const cors = require('cors');
@@ -9,14 +10,15 @@ require('dotenv').config();
 
 const app = express();
 app.use(cors());
+app.use(express.static(path.join(__dirname, 'dist')));
 app.use(express.json());
 
-morgan.token('body', (req) => JSON.stringify(req.body));
-app.use(morgan(':method :url :status :res[content-length] - :response-time ms :body'));
-
-app.get('/', (req, res) => {
-  res.send('<h1>Phonebook backend</h1>');
+morgan.token('body', (req) => {
+  if (req.method === 'POST' && process.env.NODE_ENV === 'development') {
+    return JSON.stringify({ name: req.body.name, number: req.body.number });
+  }
 });
+app.use(morgan(':method :url :status :res[content-length] - :response-time ms :body'));
 
 app.get('/api/persons', async (req, res) => {
   const persons = await Person.find({});
@@ -33,7 +35,8 @@ app.get('/api/persons/:id', async (req, res) => {
 });
 
 app.delete('/api/persons/:id', async (req, res) => {
-  await Person.findByIdAndRemove(req.params.id);
+  const removed = await Person.findByIdAndDelete(req.params.id);
+  if (!removed) return res.status(404).end();
   res.status(204).end();
 });
 
@@ -44,18 +47,25 @@ app.post('/api/persons', async (req, res) => {
   res.status(201).json(saved);
 });
 
+app.put('/api/persons/:id', async (req, res) => {
+  const person = await Person.findById(req.params.id);
+  if (!person) return res.status(404).end();
+  person.number = req.body.number;
+  res.json(await person.save());
+});
+
 app.get('/info', async (req, res) => {
   const count = await Person.countDocuments({});
   const date = new Date();
   res.send(`<p>Phonebook has info for ${count} people</p><p>${date}</p>`);
 });
 
-// unknown endpoint middleware
+// Unknown endpoint middleware
 app.use((req, res) => {
   res.status(404).json({ error: 'unknown endpoint' });
 });
 
-// error handling
+// Error handling middleware
 app.use((error, req, res, next) => {
   if (error.name === 'CastError') {
     return res.status(400).send({ error: 'malformatted id' });
@@ -69,10 +79,8 @@ app.use((error, req, res, next) => {
 
 // DB connection helper for index.js / tests
 const connectDB = async () => {
-  const url = process.env.MONGODB_URI;
-  if (url) {
-    await mongoose.connect(url);
-  }
+  if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is required');
+  await mongoose.connect(process.env.MONGODB_URI);
 };
 
 module.exports = { app, connectDB };

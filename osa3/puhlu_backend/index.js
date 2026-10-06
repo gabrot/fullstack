@@ -7,6 +7,7 @@ connectDB()
       console.log(`Server running on port ${PORT}`);
     });
   })
-  .catch((err) => {
-    console.error('Failed to connect to DB:', err.message);
+  .catch(() => {
+    console.error('Could not connect to MongoDB. Check MONGODB_URI.');
+    process.exitCode = 1;
   });

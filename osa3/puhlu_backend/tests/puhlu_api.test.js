@@ -1,7 +1,8 @@
+const assert = require('node:assert/strict');
+const { test, before, after, beforeEach } = require('node:test');
 const request = require('supertest');
 const mongoose = require('mongoose');
 
-jest.setTimeout(30000);
 const { MongoMemoryServer } = require('mongodb-memory-server');
 const { app } = require('../app');
 const Person = require('../models/person');
@@ -10,11 +11,11 @@ let mongoServer;
 
 const initialPersons = [
   { name: 'Arto Hellas', number: '040-123456' },
-  { name: 'Ada Lovelace', number: '39-44-5323523' },
-  { name: 'Dan Abramov', number: '12-43-234345' },
+  { name: 'Ada Lovelace', number: '39-445323523' },
+  { name: 'Dan Abramov', number: '12-43234345' },
 ];
 
-beforeAll(async () => {
+before(async () => {
   mongoServer = await MongoMemoryServer.create();
   const uri = mongoServer.getUri();
   await mongoose.connect(uri);
@@ -25,10 +26,9 @@ beforeEach(async () => {
   await Person.insertMany(initialPersons);
 });
 
-afterAll(async () => {
-  await mongoose.connection.dropDatabase();
-  await mongoose.connection.close();
-  await mongoServer.stop();
+after(async () => {
+  await mongoose.disconnect();
+  await mongoServer?.stop();
 });
 
 test('persons are returned as json', async () => {
@@ -40,20 +40,19 @@ test('persons are returned as json', async () => {
 
 test('there are three persons', async () => {
   const res = await request(app).get('/api/persons');
-  expect(res.body).toHaveLength(3);
+  assert.equal(res.body.length, 3);
 });
 
 test('a specific person is within the returned persons', async () => {
   const res = await request(app).get('/api/persons');
   const names = res.body.map((p) => p.name);
-  expect(names).toContain('Dan Abramov');
+  assert.ok(names.includes('Dan Abramov'));
 });
 
 test('view a specific person', async () => {
-  const persons = await Person.find({});
-  const person = persons[1];
+  const person = await Person.findOne({ name: 'Ada Lovelace' });
   const res = await request(app).get(`/api/persons/${person._id}`).expect(200);
-  expect(res.body.name).toBe('Ada Lovelace');
+  assert.equal(res.body.name, 'Ada Lovelace');
 });
 
 test('404 for nonexisting id', async () => {
@@ -70,9 +69,9 @@ test('add a valid person', async () => {
     .expect('Content-Type', /application\/json/);
 
   const res = await request(app).get('/api/persons');
-  expect(res.body).toHaveLength(4);
+  assert.equal(res.body.length, 4);
   const names = res.body.map((p) => p.name);
-  expect(names).toContain('New Person');
+  assert.ok(names.includes('New Person'));
 });
 
 test('person without name is rejected', async () => {
@@ -92,16 +91,60 @@ test('duplicate name is rejected', async () => {
 
 test('deletion of a person', async () => {
   const personsBefore = await Person.find({});
-  expect(personsBefore).toHaveLength(3);
-  const idToDelete = personsBefore[0]._id;
+  assert.equal(personsBefore.length, 3);
+  const idToDelete = personsBefore.find((person) => person.name === 'Arto Hellas')._id;
   await request(app).delete(`/api/persons/${idToDelete}`).expect(204);
   const personsAfter = await Person.find({});
-  expect(personsAfter).toHaveLength(2);
+  assert.equal(personsAfter.length, 2);
   const names = personsAfter.map((p) => p.name);
-  expect(names).not.toContain('Arto Hellas');
+  assert.ok(!names.includes('Arto Hellas'));
 });
 
 test('info endpoint returns count and date', async () => {
+  const start = Date.now();
   const res = await request(app).get('/info').expect(200);
-  expect(res.text).toContain('Phonebook has info for 3 people');
+  assert.ok(res.text.includes('Phonebook has info for 3 people'));
+  const date = Date.parse(res.text.trim().match(/<p>([^<]+)<\/p>$/)[1]);
+  assert.ok(date >= start - 1000);
+  assert.ok(date <= Date.now());
+});
+
+test('updates the stored number without replacing the name', async () => {
+  const person = await Person.findOne({ name: 'Arto Hellas' });
+  const url = '/api/persons/' + person.id;
+  const response = await request(app).put(url).send({ number: '09-1234556' }).expect(200);
+  assert.equal(response.body.name, person.name);
+  const stored = await request(app).get(url).expect(200);
+  assert.equal(stored.body.number, '09-1234556');
+});
+
+for (const number of ['1234556', '1-22334455', '10-22-334455', '09-1234', '040-1234a']) {
+  test(`rejects invalid number ${number} on creation and update`, async () => {
+    const person = await Person.findOne({ name: 'Arto Hellas' });
+    const res = await request(app)
+      .post('/api/persons')
+      .send({ name: 'New Person', number })
+      .expect(400);
+    assert.match(res.body.error, /number/);
+    await request(app)
+      .put('/api/persons/' + person.id)
+      .send({ number })
+      .expect(400);
+    assert.equal((await Person.findById(person.id)).number, person.number);
+  });
+}
+
+test('rejects short names', async () => {
+  const res = await request(app)
+    .post('/api/persons')
+    .send({ name: 'Al', number: '040-1234567' })
+    .expect(400);
+  assert.match(res.body.error, /name/);
+});
+
+test('rejects malformed ids and updates of missing people', async () => {
+  await request(app).get('/api/persons/invalid').expect(400);
+  const url = '/api/persons/' + new mongoose.Types.ObjectId();
+  await request(app).put(url).send({ number: '040-1234567' }).expect(404);
+  await request(app).delete(url).expect(404);
 });
