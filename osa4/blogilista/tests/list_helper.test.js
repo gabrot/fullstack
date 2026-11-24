@@ -25,6 +25,11 @@ describe('total likes', () => {
     assert.strictEqual(result, 5);
   });
 
+  test('adds likes from all blogs', () => {
+    const blogs = [{ likes: 3 }, { likes: 0 }, { likes: 4 }];
+    assert.strictEqual(listHelper.totalLikes(blogs), 7);
+  });
+
   test('of empty list is zero', () => {
     assert.strictEqual(listHelper.totalLikes([]), 0);
   });

@@ -16,13 +16,6 @@ const initialBlogs = [
   },
 ];
 
-const initialUsers = [
-  {
-    username: 'root',
-    name: 'Root User',
-  },
-];
-
 const blogsInDb = async () => {
   const blogs = await Blog.find({}).populate('user', { username: 1, name: 1 });
   return blogs.map((b) => b.toJSON());
@@ -33,4 +26,4 @@ const usersInDb = async () => {
   return users.map((u) => u.toJSON());
 };
 
-module.exports = { initialBlogs, blogsInDb, initialUsers, usersInDb };
+module.exports = { initialBlogs, blogsInDb, usersInDb };

@@ -4,7 +4,10 @@ const loginRouter = require('express').Router();
 const User = require('../models/user');
 
 loginRouter.post('/', async (request, response) => {
-  const { username, password } = request.body;
+  const { username, password } = request.body || {};
+  if (typeof username !== 'string' || typeof password !== 'string') {
+    return response.status(401).json({ error: 'invalid username or password' });
+  }
 
   const user = await User.findOne({ username });
   const passwordCorrect = user === null ? false : await bcrypt.compare(password, user.passwordHash);

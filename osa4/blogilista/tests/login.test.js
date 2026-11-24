@@ -1,6 +1,5 @@
 const assert = require('node:assert');
 const { test, before, beforeEach, after, describe } = require('node:test');
-const mongoose = require('mongoose');
 const supertest = require('supertest');
 const bcrypt = require('bcrypt');
 const app = require('../app');
@@ -28,6 +27,11 @@ describe('login', () => {
       .expect(200)
       .expect('Content-Type', /application\/json/);
     assert.ok(result.body.token);
+  });
+
+  test('rejects missing credentials without a server error', async () => {
+    await api.post('/api/login').send({ username: 'root' }).expect(401);
+    await api.post('/api/login').expect(401);
   });
 
   test('fails with invalid credentials', async () => {

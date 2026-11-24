@@ -10,15 +10,15 @@ const loginRouter = require('./controllers/login');
 const app = express();
 
 if (process.env.NODE_ENV !== 'test') {
-  logger.info('connecting to', config.MONGODB_URI);
+  logger.info('connecting to MongoDB');
 
   mongoose
     .connect(config.MONGODB_URI, { family: 4 })
     .then(() => {
       logger.info('connected to MongoDB');
     })
-    .catch((error) => {
-      logger.error('error connection to MongoDB:', error.message);
+    .catch(() => {
+      logger.error('Could not connect to MongoDB');
     });
 }
 

@@ -1,6 +1,5 @@
 const assert = require('node:assert');
 const { test, before, beforeEach, after, describe } = require('node:test');
-const mongoose = require('mongoose');
 const supertest = require('supertest');
 const app = require('../app');
 const User = require('../models/user');
@@ -15,7 +14,7 @@ const api = supertest(app);
 
 beforeEach(async () => {
   await User.deleteMany({});
-  // ensure indexes (unique username) are created before tests
+  // Ensure unique username indexes are created before tests
   await User.init();
 
   const user = new User({ username: 'root', passwordHash: 'sekret' });
@@ -59,6 +58,20 @@ describe('user creation', () => {
     const usersAtEnd = await helper.usersInDb();
     assert(result.body.error.includes('expected `username` to be unique'));
     assert.strictEqual(usersAtEnd.length, usersAtStart.length);
+  });
+
+  test('rejects missing, short or non-text credentials', async () => {
+    for (const body of [
+      { username: 'ab', password: 'valid' },
+      { password: 'valid' },
+      { username: 'valid' },
+      { username: 123, password: 'valid' },
+      { username: 'valid', password: 123 },
+    ]) {
+      const result = await api.post('/api/users').send(body).expect(400);
+      assert.ok(result.body.error);
+    }
+    assert.strictEqual(await User.countDocuments({}), 1);
   });
 
   test('creation fails if password too short', async () => {

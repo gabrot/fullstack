@@ -1,4 +1,4 @@
-const dummy = (blogs) => {
+const dummy = (_blogs) => {
   return 1;
 };
 
@@ -12,12 +12,12 @@ const favoriteBlog = (blogs) => {
   blogs.forEach((b) => {
     if ((b.likes || 0) > (fav.likes || 0)) fav = b;
   });
-  return { title: fav.title, author: fav.author, likes: fav.likes };
+  return fav;
 };
 
 const mostBlogs = (blogs) => {
   if (blogs.length === 0) return null;
-  const counts = {};
+  const counts = Object.create(null);
   blogs.forEach((b) => {
     counts[b.author] = (counts[b.author] || 0) + 1;
   });
@@ -30,7 +30,7 @@ const mostBlogs = (blogs) => {
 
 const mostLikes = (blogs) => {
   if (blogs.length === 0) return null;
-  const counts = {};
+  const counts = Object.create(null);
   blogs.forEach((b) => {
     counts[b.author] = (counts[b.author] || 0) + (b.likes || 0);
   });

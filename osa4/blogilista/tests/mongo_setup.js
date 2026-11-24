@@ -1,24 +1,18 @@
 const mongoose = require('mongoose');
+const { MongoMemoryServer } = require('mongodb-memory-server');
+
+let server;
 
 const connect = async () => {
-  if (mongoose.connection.readyState === 1) return;
-
-  // Ensure SECRET exists for JWT operations during tests
-  process.env.SECRET = process.env.SECRET || 'test-secret';
-
-  const uri = process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017/blogilista-test';
-
-  await mongoose.connect(uri, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-  });
+  if (process.env.NODE_ENV !== 'test') throw new Error('Tests require NODE_ENV=test');
+  process.env.SECRET = 'test-secret';
+  server = await MongoMemoryServer.create();
+  await mongoose.connect(server.getUri());
 };
 
 const stop = async () => {
-  if (mongoose.connection.readyState !== 0) {
-    await mongoose.connection.dropDatabase();
-    await mongoose.connection.close();
-  }
+  await mongoose.disconnect();
+  await server?.stop();
 };
 
 module.exports = { connect, stop };
