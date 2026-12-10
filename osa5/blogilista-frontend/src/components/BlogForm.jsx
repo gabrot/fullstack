@@ -8,35 +8,38 @@ const BlogForm = ({ createBlog }) => {
   const addBlog = (event) => {
     event.preventDefault();
     createBlog({ title, author, url });
-    setTitle('');
-    setAuthor('');
-    setUrl('');
   };
 
   return (
     <div>
       <h2>Create a new blog</h2>
       <form onSubmit={addBlog}>
-        <div>
+        <label>
           title
           <input
             value={title}
             onChange={({ target }) => setTitle(target.value)}
+            required
             placeholder="title"
           />
-        </div>
-        <div>
+        </label>
+        <label>
           author
           <input
             value={author}
             onChange={({ target }) => setAuthor(target.value)}
             placeholder="author"
           />
-        </div>
-        <div>
+        </label>
+        <label>
           url
-          <input value={url} onChange={({ target }) => setUrl(target.value)} placeholder="url" />
-        </div>
+          <input
+            value={url}
+            onChange={({ target }) => setUrl(target.value)}
+            required
+            placeholder="url"
+          />
+        </label>
         <button type="submit">create</button>
       </form>
     </div>

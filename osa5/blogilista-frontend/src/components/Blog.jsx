@@ -1,33 +1,40 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 
-const Blog = ({ blog, onLike, onDelete, user }) => {
+const Blog = ({ blog, onLike, onDelete, user, expanded = false }) => {
   const [visible, setVisible] = useState(false);
-
-  const toggleVisible = () => setVisible(!visible);
-
   return (
-    <div
-      style={{ paddingTop: 10, paddingLeft: 2, border: 'solid', borderWidth: 1, marginBottom: 5 }}
-    >
-      <div>
-        {blog.title} {blog.author}
-        <button onClick={toggleVisible}>{visible ? 'hide' : 'view'}</button>
-      </div>
-
-      {visible && (
+    <article>
+      {expanded ? (
+        <h1>
+          {blog.title} {blog.author}
+        </h1>
+      ) : (
+        <header>
+          <Link to={'/blogs/' + blog.id}>
+            {blog.title} {blog.author}
+          </Link>
+          <button aria-expanded={visible} onClick={() => setVisible(!visible)}>
+            {visible ? 'hide' : 'view'}
+          </button>
+        </header>
+      )}
+      {(expanded || visible) && (
         <div>
-          <div>{blog.url}</div>
-          <div>
-            likes {blog.likes}
-            <button onClick={() => onLike(blog)}>like</button>
-          </div>
-          <div>{blog.user && (blog.user.name || blog.user.username)}</div>
-          {user && blog.user && user.username === blog.user.username && (
-            <button onClick={() => onDelete(blog)}>remove</button>
-          )}
+          <p>{blog.url}</p>
+          <p>Added by {blog.user && <span>{blog.user.name || blog.user.username}</span>}</p>
+          <footer>
+            <span>likes {blog.likes}</span>
+            {user && <button onClick={() => onLike(blog)}>like</button>}
+            {user && user.username === blog.user?.username && (
+              <button className="remove" onClick={() => onDelete(blog)}>
+                remove
+              </button>
+            )}
+          </footer>
         </div>
       )}
-    </div>
+    </article>
   );
 };
 

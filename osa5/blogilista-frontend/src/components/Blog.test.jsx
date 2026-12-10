@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Blog from './Blog';
@@ -11,7 +12,11 @@ test('renders title and author but not url or likes by default', () => {
     user: { username: 'mluukkai', name: 'Matti Luukkainen' },
   };
 
-  render(<Blog blog={blog} />);
+  render(
+    <MemoryRouter>
+      <Blog blog={blog} />
+    </MemoryRouter>
+  );
 
   expect(screen.getByText('Test Title Author Name')).toBeDefined();
   expect(screen.queryByText('http://test.url')).toBeNull();
@@ -27,7 +32,11 @@ test('url and likes are shown when view button is clicked', async () => {
     user: { username: 'mluukkai', name: 'Matti Luukkainen' },
   };
 
-  render(<Blog blog={blog} />);
+  render(
+    <MemoryRouter>
+      <Blog blog={blog} />
+    </MemoryRouter>
+  );
   const user = userEvent.setup();
   const button = screen.getByText('view');
   await user.click(button);
@@ -49,7 +58,11 @@ test('clicking like twice calls event handler twice', async () => {
 
   const mockHandler = vi.fn();
 
-  render(<Blog blog={blog} onLike={mockHandler} />);
+  render(
+    <MemoryRouter>
+      <Blog blog={blog} user={{ username: 'reader' }} onLike={mockHandler} />
+    </MemoryRouter>
+  );
 
   const user = userEvent.setup();
   await user.click(screen.getByText('view'));

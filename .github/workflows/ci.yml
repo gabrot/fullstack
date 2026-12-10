@@ -2,143 +2,130 @@ name: CI
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
   pull_request:
-    branches: [ main, master ]
+    branches: [main, master]
+
+permissions:
+  contents: read
 
 jobs:
-  lint:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        package: ["osa1/kurssitiedot", "osa1/unicafe", "osa1/anekdootit", "osa2/puhelinluettelo", "osa2/maiden_tiedot"]
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Use Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '18'
-          cache: 'npm'
-
-      - name: Run lint if configured for ${{ matrix.package }}
-        run: |
-          if grep -q "\"lint\"" ${{ matrix.package }}/package.json 2>/dev/null; then
-            # only run the lint script if an ESLint config file exists
-            if [ -f "${{ matrix.package }}/.eslintrc.js" ] || [ -f "${{ matrix.package }}/eslint.config.js" ] || [ -f "${{ matrix.package }}/.eslintrc.json" ]; then
-              echo "Found lint script and ESLint config, running npm --prefix ${{ matrix.package }} run lint"
-              npm --prefix ${{ matrix.package }} run lint
-            else
-              echo "Found lint script but no ESLint config; skipping lint for ${{ matrix.package }}"
-            fi
-          else
-            echo "No lint script; checking for ESLint config"
-            if [ -f "${{ matrix.package }}/.eslintrc.js" ] || [ -f "${{ matrix.package }}/eslint.config.js" ] || [ -f "${{ matrix.package }}/.eslintrc.json" ]; then
-              echo "ESLint config found, running npx eslint"
-              npx eslint "${{ matrix.package }}/src/**/*.{js,jsx,ts,tsx}" --max-warnings=0 || true
-            else
-              echo "No ESLint configuration found in ${{ matrix.package }}, skipping lint"
-            fi
-          fi
-
   test:
     runs-on: ubuntu-latest
+    env:
+      HAS_CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN != '' }}
     strategy:
+      fail-fast: false
       matrix:
-        package: ["osa1/kurssitiedot", "osa1/unicafe", "osa1/anekdootit", "osa2/puhelinluettelo", "osa2/maiden_tiedot"]
-    needs: lint
+        package:
+          - osa1/kurssitiedot
+          - osa1/unicafe
+          - osa1/anekdootit
+          - osa2/puhelinluettelo
+          - osa2/maiden_tiedot
+          - osa3/puhlu_backend
+          - osa4/blogilista
+          - osa5/blogilista-frontend
+    defaults:
+      run:
+        working-directory: ${{ matrix.package }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Use Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
-          node-version: '18'
-          cache: 'npm'
-
-      - name: Install dependencies for ${{ matrix.package }}
-        run: npm install --prefix ${{ matrix.package }}
-
-      - name: Run tests (with coverage) for ${{ matrix.package }}
-        run: npm --prefix ${{ matrix.package }} run test -- --coverage
-        env:
-          CI: true
-
-      - name: Upload coverage artifact for ${{ matrix.package }}
-        if: always()
-        uses: actions/upload-artifact@v4
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: ${{ matrix.package }}/package-lock.json
+      - run: npm ci
+      - run: npm run lint --if-present
+      - run: npm run build --if-present
+      - name: Build phonebook for deployment
+        if: matrix.package == 'osa3/puhlu_backend'
+        run: |
+          npm ci --prefix ../../osa2/puhelinluettelo
+          npm run build:ui
+      - name: Run tests
+        id: tests
+        run: |
+          case "${{ matrix.package }}" in
+            osa1/*|osa2/*)
+              version=$(node -p "require('vitest/package.json').version")
+              npm install --no-save "@vitest/coverage-v8@$version"
+              npm test -- --coverage
+              echo "coverage=true" >> "$GITHUB_OUTPUT"
+              ;;
+            *) npm test ;;
+          esac
+      - uses: actions/upload-artifact@v6
+        if: steps.tests.outputs.coverage == 'true'
         with:
-          name: coverage-${{ matrix.package }}
-          path: ${{ matrix.package }}/coverage || true
-
-      - name: Upload test results for ${{ matrix.package }}
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-results-${{ matrix.package }}
-          path: ${{ matrix.package }}/test-results || true
-
-      - name: Upload to Codecov (if token present)
-        if: secrets.CODECOV_TOKEN != ''
-        uses: codecov/codecov-action@v4
+          name: coverage-${{ strategy.job-index }}
+          path: ${{ matrix.package }}/coverage
+      - uses: codecov/codecov-action@v5
+        if: steps.tests.outputs.coverage == 'true' && env.HAS_CODECOV_TOKEN == 'true'
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-
-  test-osa9:
-    runs-on: ubuntu-latest
-    needs: test
-    strategy:
-      matrix:
-        package: ["osa9/ts-exercises", "osa9/web-exercises", "osa9/typescript-anekdootit", "osa9/patientor-backend", "osa9/patientor-frontend"]
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Use Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install dependencies for ${{ matrix.package }}
-        run: npm --prefix ${{ matrix.package }} ci
-
-      - name: Run tests for ${{ matrix.package }}
-        run: npm --prefix ${{ matrix.package }} test
+          directory: ${{ matrix.package }}/coverage
 
   e2e:
-    runs-on: ubuntu-latest
-    needs: test-osa9
+    runs-on: ubuntu-24.04
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Use Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
-          node-version: '20'
+          node-version: '22'
+      - run: npm ci --prefix osa4/blogilista
+      - run: npm ci --prefix osa5/blogilista-frontend
+      - working-directory: osa5/bloglist-e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm test
 
-      - name: Install backend deps
-        run: npm --prefix osa9/patientor-backend ci
+  osa9:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [ts-exercises, web-exercises, typescript-anekdootit, patientor-backend, patientor-frontend]
+    defaults:
+      run:
+        working-directory: osa9/${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run build --if-present
+      - run: npm test
+      - name: Run Patientor browser tests
+        if: matrix.package == 'patientor-frontend'
+        run: |
+          npm ci --prefix ../patientor-backend
+          npx playwright install --with-deps chromium
+          cd ../patientor-backend
+          npm install --no-save cors@2.8.5
+          npm run build
+          node -e "
+            const server = require('express')()
+            server.use(require('cors')({ origin: 'http://127.0.0.1:5173' }))
+            server.use(require('./build/src').default)
+            server.listen(3004, '127.0.0.1')
+          " &
+          api=$!
+          cd ../patientor-frontend
+          node_modules/.bin/vite preview --host 127.0.0.1 --port 5173 --strictPort &
+          ui=$!
+          trap 'kill "$api" "$ui"' EXIT
+          curl -fsS --retry 8 --retry-connrefused --retry-delay 1 http://127.0.0.1:3004/api/ping
+          curl -fsS --retry 8 --retry-connrefused --retry-delay 1 http://127.0.0.1:5173/ > /dev/null
+          npm run e2e
 
-      - name: Build backend
-        run: npm --prefix osa9/patientor-backend run build
-
-      - name: Install frontend deps
-        run: npm --prefix osa9/patientor-frontend ci
-
-      - name: Build frontend
-        run: npm --prefix osa9/patientor-frontend run build
-
-      - name: Start backend
-        run: nohup npm --prefix osa9/patientor-backend start & sleep 1
-
-      - name: Start frontend preview
-        run: nohup npm --prefix osa9/patientor-frontend run preview -- --port 5173 & sleep 1
-
-      - name: Install Playwright browsers
-        run: npm --prefix osa9/patientor-frontend exec -- npx playwright install --with-deps
-
-      - name: Run Playwright E2E tests
-        run: npm --prefix osa9/patientor-frontend exec -- npx playwright test --config=playwright.config.ts
+  status:
+    name: CI
+    runs-on: ubuntu-latest
+    needs: [test, e2e, osa9]
+    if: always()
+    steps:
+      - run: test "${{ needs.test.result }}" = success && test "${{ needs.e2e.result }}" = success && test "${{ needs.osa9.result }}" = success

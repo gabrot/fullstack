@@ -15,15 +15,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Enable GitHub Script
-        uses: actions/github-script@v6
+        uses: actions/github-script@v8
         with:
           github-token: ${{ secrets.ADMIN_TOKEN }}
           script: |
-            const branch = core.getInput('branch') || 'main'
-            const contextsInput = core.getInput('contexts') || 'CI'
+            const branch = context.payload.inputs.branch || 'main'
+            const contextsInput = context.payload.inputs.contexts || 'CI'
             const contexts = contextsInput.split(',').map(s => s.trim()).filter(Boolean)
 
-            await github.repos.updateBranchProtection({
+            await github.rest.repos.updateBranchProtection({
               owner: context.repo.owner,
               repo: context.repo.repo,
               branch: branch,

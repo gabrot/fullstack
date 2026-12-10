@@ -1,7 +1,7 @@
-import { configureStore } from '@reduxjs/toolkit'
-import blogsReducer from './slices/blogsSlice'
-import notificationReducer from './slices/notificationSlice'
-import userReducer from './slices/userSlice'
+import { configureStore } from '@reduxjs/toolkit';
+import blogsReducer from './slices/blogsSlice';
+import notificationReducer from './slices/notificationSlice';
+import userReducer, { initUserFromStorage } from './slices/userSlice';
 
 const store = configureStore({
   reducer: {
@@ -9,6 +9,8 @@ const store = configureStore({
     notification: notificationReducer,
     user: userReducer,
   },
-})
+});
 
-export default store
+store.dispatch(initUserFromStorage());
+
+export default store;

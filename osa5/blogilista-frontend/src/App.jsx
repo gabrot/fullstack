@@ -1,184 +1,158 @@
-import { useEffect, useRef, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux'
+import { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import Blog from './components/Blog';
 import BlogForm from './components/BlogForm';
 import BlogView from './components/BlogView';
 import Users from './components/Users';
 import User from './components/User';
 import Notification from './components/Notification';
-import Togglable from './components/Togglable';
 import blogService from './services/blogs';
-import usersService from './services/users';
 import loginService from './services/login';
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
-import { fetchBlogs, createBlog, updateBlog, removeBlog } from './slices/blogsSlice'
-import { showNotification } from './slices/notificationSlice'
-import { setUser, initUserFromStorage, logout } from './slices/userSlice'
+import { fetchBlogs, createBlog, updateBlog, removeBlog } from './slices/blogsSlice';
+import { showNotification } from './slices/notificationSlice';
+import { setUser, logout } from './slices/userSlice';
 
-const App = () => {
-  const dispatch = useDispatch()
-  const blogs = useSelector((state) => state.blogs)
-  const user = useSelector((state) => state.user)
-  const message = useSelector((state) => state.notification)
-
+const LoginForm = ({ login }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        login({ username, password });
+      }}
+    >
+      <h2>Log in to application</h2>
+      <label>
+        username
+        <input
+          required
+          autoComplete="username"
+          value={username}
+          onChange={(event) => setUsername(event.target.value)}
+        />
+      </label>
+      <label>
+        password
+        <input
+          required
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
+      </label>
+      <button type="submit">login</button>
+    </form>
+  );
+};
 
-  const blogFormRef = useRef();
+const App = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const blogs = useSelector((state) => state.blogs);
+  const user = useSelector((state) => state.user);
+  const message = useSelector((state) => state.notification);
 
   useEffect(() => {
     dispatch(fetchBlogs())
-    dispatch(initUserFromStorage())
-  }, [dispatch])
+      .unwrap()
+      .catch(() => dispatch(showNotification('Could not load blogs', true)));
+  }, [dispatch]);
 
-  const handleLogin = async (event) => {
-    event.preventDefault();
+  const handleLogin = async (credentials) => {
     try {
-      const user = await loginService.login({ username, password });
-      window.localStorage.setItem('loggedBlogAppUser', JSON.stringify(user));
-      dispatch(setUser(user));
-      blogService.setToken(user.token);
-      setUsername('');
-      setPassword('');
+      const account = await loginService.login(credentials);
+      window.localStorage.setItem('loggedBlogAppUser', JSON.stringify(account));
+      dispatch(setUser(account));
+      blogService.setToken(account.token);
+      dispatch(showNotification('Welcome, ' + account.name));
+      navigate('/');
     } catch {
-      dispatch(showNotification('wrong credentials'))
+      dispatch(showNotification('wrong credentials', true));
     }
   };
 
   const handleLogout = () => {
-    dispatch(logout())
+    dispatch(logout());
+    dispatch(showNotification('Logged out'));
+    navigate('/');
   };
 
-  const addBlog = async (blogObject) => {
+  const addBlog = async (blog) => {
     try {
-      blogFormRef.current.toggleVisibility();
-      const result = await dispatch(createBlog(blogObject)).unwrap();
-      dispatch(showNotification(`a new blog ${result.title} by ${result.author} added`))
+      const result = await dispatch(createBlog(blog)).unwrap();
+      dispatch(showNotification('Added ' + result.title));
+      navigate('/');
     } catch {
-      dispatch(showNotification('error creating blog'))
+      dispatch(showNotification('Could not create blog', true));
     }
   };
 
   const likeBlog = async (blog) => {
     try {
-      const updated = { ...blog, likes: (blog.likes || 0) + 1, user: blog.user?.id || blog.user };
-      const result = await dispatch(updateBlog({ id: blog.id, updated })).unwrap();
-      // no-op since state is updated by slice
+      await dispatch(updateBlog({ id: blog.id, updated: { likes: blog.likes + 1 } })).unwrap();
     } catch {
-      dispatch(showNotification('error updating blog'))
+      dispatch(showNotification('Could not update blog', true));
     }
   };
 
   const deleteBlog = async (blog) => {
-    if (window.confirm(`Remove blog ${blog.title} by ${blog.author}?`)) {
-      await dispatch(removeBlog(blog.id))
+    if (!window.confirm('Remove blog ' + blog.title + ' by ' + blog.author + '?')) return;
+    try {
+      await dispatch(removeBlog(blog.id)).unwrap();
+      dispatch(showNotification('Removed ' + blog.title));
+      navigate('/');
+    } catch {
+      dispatch(showNotification('Could not remove blog', true));
     }
   };
 
-  const sortedBlogs = [...blogs].sort((a, b) => (b.likes || 0) - (a.likes || 0));
-
-  if (user === null) {
-    return (
-      <div>
-        <h2>Log in to application</h2>
-        <Notification message={message} />
-        <form onSubmit={handleLogin}>
-          <div>
-            <label>
-              username
-              <input
-                type="text"
-                value={username}
-                onChange={({ target }) => setUsername(target.value)}
-              />
-            </label>
-          </div>
-          <div>
-            <label>
-              password
-              <input
-                type="password"
-                value={password}
-                onChange={({ target }) => setPassword(target.value)}
-              />
-            </label>
-          </div>
-          <button type="submit">login</button>
-        </form>
-      </div>
-    );
-  }
-
+  const actions = { onLike: likeBlog, onDelete: deleteBlog, user };
+  const sortedBlogs = [...blogs].sort((a, b) => b.likes - a.likes);
   return (
-    <Router>
-      <div>
-        <h1> Anecdotes </h1>
-        <div>
-          <Link to="/">home</Link> | <Link to="/blogs">blogs</Link> | <Link to="/users">users</Link>
-        </div>
-
-        <Notification message={message} />
-        <p>
-          {user.name} logged in <button onClick={handleLogout}>logout</button>
-        </p>
-
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <div>
-                <Togglable buttonLabel="create new blog" ref={blogFormRef}>
-                  <BlogForm createBlog={addBlog} />
-                </Togglable>
-
-                {sortedBlogs.map((blog) => (
-                  <Blog
-                    key={blog.id}
-                    blog={blog}
-                    onLike={likeBlog}
-                    onDelete={deleteBlog}
-                    user={user}
-                  />
-                ))}
-              </div>
-            }
-          />
-
-          <Route
-            path="/blogs"
-            element={
-              <div>
-                {sortedBlogs.map((blog) => (
-                  <Blog
-                    key={blog.id}
-                    blog={blog}
-                    onLike={likeBlog}
-                    onDelete={deleteBlog}
-                    user={user}
-                  />
-                ))}
-              </div>
-            }
-          />
-
-          <Route
-            path="/blogs/:id"
-            element={<BlogView onLike={likeBlog} onDelete={deleteBlog} user={user} />}
-          />
-
-          <Route path="/users" element={<Users />} />
-          <Route path="/users/:id" element={<User />} />
-        </Routes>
-
-        {/* Dev helper: Send a test error to Sentry */}
-        {import.meta.env.DEV &&
-          // lazy-load so tests don't need Sentry present
-          (function LazySentry() {
-            const SentryTestButton = require('./components/SentryTestButton').default;
-            return <SentryTestButton />;
-          })()}
-      </div>
-    </Router>
+    <main>
+      <nav>
+        <Link to="/">Blogs</Link>
+        {user ? (
+          <>
+            <Link to="/create">New blog</Link>
+            <Link to="/users">Users</Link>
+            <span>{user.name} logged in</span>
+            <button onClick={handleLogout}>logout</button>
+          </>
+        ) : (
+          <Link to="/login">Log in</Link>
+        )}
+      </nav>
+      <Notification message={message} />
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <>
+              <h1>Reading list</h1>
+              {sortedBlogs.map((blog) => (
+                <Blog key={blog.id} blog={blog} {...actions} />
+              ))}
+            </>
+          }
+        />
+        <Route path="/blogs" element={<Navigate to="/" replace />} />
+        <Route
+          path="/login"
+          element={user ? <Navigate to="/" replace /> : <LoginForm login={handleLogin} />}
+        />
+        <Route
+          path="/create"
+          element={user ? <BlogForm createBlog={addBlog} /> : <Navigate to="/login" replace />}
+        />
+        <Route path="/blogs/:id" element={<BlogView blogs={blogs} {...actions} />} />
+        <Route path="/users" element={<Users />} />
+        <Route path="/users/:id" element={<User />} />
+      </Routes>
+    </main>
   );
 };
 
